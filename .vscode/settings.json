@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "VividV2.slnx"
+    "dotnet.defaultSolution": "Vivid.slnx"
 }
