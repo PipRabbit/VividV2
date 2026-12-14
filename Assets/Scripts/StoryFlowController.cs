@@ -155,6 +155,63 @@ public class StoryFlowController : MonoBehaviour
     public void OnResultsPrinted()
     {
         HintSystem.Clear();
-        Debug.Log("Results printed. Next stage goes here.");
+        StartCoroutine(ResultsSequence());
+    }
+
+    private IEnumerator ResultsSequence()
+    {
+        yield return new WaitForSeconds(0.5f);
+
+        bool done = false;
+        DialogueStarter.instance.PlayResultsDialogue(() => done = true);
+        yield return new WaitUntil(() => done);
+
+        GoToKitchen();
+    }
+
+    // ---------- STAGE: THE KITCHEN ----------
+
+    private void GoToKitchen()
+    {
+        RoomTransitionManager rooms = RoomTransitionManager.instance;
+        rooms.BeginTransition(rooms.kitchenSpawnPoint, OnEnteredKitchen);
+    }
+
+    [ContextMenu("DEBUG: Go to kitchen")]
+    private void DebugGoToKitchen()
+    {
+        if (BookSystem.instance != null)
+            BookSystem.instance.ForceUnlock();
+
+        GoToKitchen();
+    }
+
+    private void OnEnteredKitchen()
+    {
+        StartCoroutine(KitchenSequence());
+    }
+
+    private IEnumerator KitchenSequence()
+    {
+        yield return new WaitForSeconds(0.8f);
+
+        bool done = false;
+        DialogueStarter.instance.PlayKitchenArrivalDialogue(() => done = true);
+        yield return new WaitUntil(() => done);
+
+        yield return new WaitForSeconds(0.4f);
+
+        done = false;
+        DialogueStarter.instance.PlayKitchenChefDialogue(() => done = true);
+        yield return new WaitUntil(() => done);
+
+        yield return new WaitForSeconds(0.2f);
+
+        OnKitchenIntroFinished();
+    }
+
+    private void OnKitchenIntroFinished()
+    {
+        Debug.Log("Kitchen intro finished. Next stage goes here.");
     }
 }

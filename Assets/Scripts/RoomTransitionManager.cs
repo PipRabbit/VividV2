@@ -11,6 +11,7 @@ public class RoomTransitionManager : MonoBehaviour
     [Header("Room Spawn Points")]
     public Transform livingRoomSpawnPoint;
     public Transform nurserySpawnPoint;
+    public Transform kitchenSpawnPoint;
 
     [Header("Effects")]
     public TirednessManager tirednessManager;

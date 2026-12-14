@@ -197,4 +197,35 @@ public class DialogueStarter : MonoBehaviour
             "Maybe I can use it."
         }, onAfterDialogue);
     }
+
+    public void PlayResultsDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "The results...",
+            "I can't make sense of them. The words keep sliding off the page.",
+            "Wait... I'm feeling dizzy again..."
+        }, onAfterDialogue);
+    }
+
+    public void PlayKitchenArrivalDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "...",
+            "Wait. I know this place.",
+            "The steel counters. The smell of grease and garlic.",
+            "This is the kitchen... my old workplace."
+        }, onAfterDialogue);
+    }
+
+    public void PlayKitchenChefDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "And that's...",
+            "The head chef.",
+            "He's just walking around like nothing is wrong."
+        }, onAfterDialogue);
+    }
 }
