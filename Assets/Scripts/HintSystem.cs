@@ -20,6 +20,14 @@ public enum HintId
     FindTools,
     CollectBlood,
     UseComputer,
+    TalkToChef,
+    ReadResults,
+    FindBasics,
+    UseFryer1,
+    ServeChef1,
+    FindHoneyLemon,
+    UseFryer2,
+    ServeChef2,
 }
 
 [System.Serializable]
@@ -138,6 +146,18 @@ public class HintSystem : MonoBehaviour
             }
         }
 
+        if (current == null)
+        {
+            foreach (HintEntry entry in DefaultEntries())
+            {
+                if (entry.id == id && entry.hints != null && entry.hints.Length > 0)
+                {
+                    current = entry;
+                    break;
+                }
+            }
+        }
+
         completedShows = 0;
         waitTimer = firstHintDelay;
         HideInstantly();
@@ -171,6 +191,7 @@ public class HintSystem : MonoBehaviour
         if (DialogueSystem.instance != null && DialogueSystem.instance.IsOpen) return true;
         if (RoomTransitionManager.instance != null && RoomTransitionManager.instance.IsTransitioning) return true;
         if (ComputerManager.instance != null && ComputerManager.instance.IsOpen) return true;
+        if (KitchenQuestManager.instance != null && KitchenQuestManager.instance.LocksPlayer) return true;
         if (BookSystem.instance != null && BookSystem.instance.IsOpen) return true;
 
         return false;
@@ -351,6 +372,30 @@ public class HintSystem : MonoBehaviour
             new HintEntry { id = HintId.UseComputer, hints = new[] {
                 "That old computer might tell me something about this sample.",
                 "I should go and check it out." } },
+            new HintEntry { id = HintId.TalkToChef, hints = new[] {
+                "That's the head chef... maybe I should talk to him.",
+                "I need to know what's going on." } },
+            new HintEntry { id = HintId.ReadResults, hints = new[] {
+                "Those results are still on me.",
+                "I can use them from my hotbar." } },
+            new HintEntry { id = HintId.FindBasics, hints = new[] {
+                "I should find something to cook with.",
+                "Chicken... and something to fry it in." } },
+            new HintEntry { id = HintId.UseFryer1, hints = new[] {
+                "The fryer is where I'll cook this.",
+                "I should head over to it." } },
+            new HintEntry { id = HintId.ServeChef1, hints = new[] {
+                "I should show the chef my dish.",
+                "He'll want to taste it." } },
+            new HintEntry { id = HintId.FindHoneyLemon, hints = new[] {
+                "It needs something more.",
+                "Something sweet, and something sharp. Somewhere in this kitchen." } },
+            new HintEntry { id = HintId.UseFryer2, hints = new[] {
+                "Back to the fryer.",
+                "I can finish the dish there." } },
+            new HintEntry { id = HintId.ServeChef2, hints = new[] {
+                "Time to show the chef again.",
+                "I should have him taste it." } },
         };
     }
 }

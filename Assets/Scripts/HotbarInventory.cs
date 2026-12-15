@@ -16,6 +16,12 @@ public class HotbarInventory : MonoBehaviour
     public Sprite testTubeSprite;
     public Sprite syringeBloodSprite;
     public Sprite printedResultsSprite;
+    public Sprite chickenSprite;
+    public Sprite oliveOilSprite;
+    public Sprite honeySprite;
+    public Sprite lemonSprite;
+    public Sprite cookedChickenSprite;
+    public Sprite glazedChickenSprite;
 
     [Tooltip("Optional. If left empty it is found automatically at runtime.")]
     public FlashlightSpawner flashlightSpawner;
@@ -111,6 +117,19 @@ public class HotbarInventory : MonoBehaviour
         return -1;
     }
 
+    public bool AddItemSilently(ItemType item)
+    {
+        Sprite sprite = GetSprite(item);
+        if (sprite == null) return false;
+
+        int freeSlot = FindFreeSlot();
+        if (freeSlot < 0) return false;
+
+        slotIcons[freeSlot].sprite = sprite;
+        slotIcons[freeSlot].color = Color.white;
+        return true;
+    }
+
     public bool HasFreeSlot()
     {
         return FindFreeSlot() >= 0;
@@ -138,6 +157,8 @@ public class HotbarInventory : MonoBehaviour
 
         if (ComputerManager.instance != null && ComputerManager.instance.IsOpen) return;
 
+        if (KitchenQuestManager.instance != null && KitchenQuestManager.instance.LocksPlayer) return;
+
         if (sprite == bookSprite)
         {
             if (BookSystem.instance != null)
@@ -156,6 +177,11 @@ public class HotbarInventory : MonoBehaviour
         else if (sprite == checklistSprite)
         {
             ConsumeChecklist(index);
+        }
+        else if (sprite == printedResultsSprite)
+        {
+            if (KitchenQuestManager.instance != null)
+                KitchenQuestManager.instance.OnResultsUsed();
         }
     }
 
@@ -215,6 +241,12 @@ public class HotbarInventory : MonoBehaviour
             case ItemType.TestTube: return testTubeSprite;
             case ItemType.SyringeWithBlood: return syringeBloodSprite;
             case ItemType.PrintedResults: return printedResultsSprite;
+            case ItemType.Chicken: return chickenSprite;
+            case ItemType.OliveOil: return oliveOilSprite;
+            case ItemType.Honey: return honeySprite;
+            case ItemType.Lemon: return lemonSprite;
+            case ItemType.CookedChicken: return cookedChickenSprite;
+            case ItemType.GlazedChicken: return glazedChickenSprite;
         }
         return null;
     }

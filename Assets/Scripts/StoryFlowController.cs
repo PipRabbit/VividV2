@@ -212,6 +212,19 @@ public class StoryFlowController : MonoBehaviour
 
     private void OnKitchenIntroFinished()
     {
-        Debug.Log("Kitchen intro finished. Next stage goes here.");
+        if (KitchenQuestManager.instance != null)
+            KitchenQuestManager.instance.BeginQuest();
+    }
+
+    public void OnKitchenPuzzleFinished()
+    {
+        HintSystem.Clear();
+
+        RoomTransitionManager rooms = RoomTransitionManager.instance;
+
+        if (rooms != null && rooms.tirednessManager != null)
+            rooms.tirednessManager.StartBlackout();
+
+        Debug.Log("Kitchen puzzle finished. Next stage goes here.");
     }
 }

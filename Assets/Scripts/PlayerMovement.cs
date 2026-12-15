@@ -45,6 +45,9 @@ public class PlayerMovement : MonoBehaviour
         if (ComputerManager.instance != null && ComputerManager.instance.IsOpen)
             return true;
 
+        if (KitchenQuestManager.instance != null && KitchenQuestManager.instance.LocksPlayer)
+            return true;
+
         return false;
     }
 

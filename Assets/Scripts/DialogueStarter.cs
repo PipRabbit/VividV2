@@ -228,4 +228,123 @@ public class DialogueStarter : MonoBehaviour
             "He's just walking around like nothing is wrong."
         }, onAfterDialogue);
     }
+
+    public void PlayChefFirstTalkDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Chef, what's going on? Why am I here?",
+            "Chef: Don't ask stupid questions.",
+            "Chef: You're late, and you're standing around like a fool.",
+            "Chef: Make what you usually make. Now."
+        }, onAfterDialogue);
+    }
+
+    public void PlayResultsThoughtDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "...",
+            "Wait. I still have those results on me.",
+            "Maybe I should take another look at them."
+        }, onAfterDialogue);
+    }
+
+    public void PlayChefConfiscateDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Let me just take a quick look at these...",
+            "Chef: What do you think you're doing?!",
+            "Chef: Give me that. And the flashlight. Now.",
+            "Chef: You are here to cook, not to snoop around. Is that clear?",
+            "...Yes, Chef."
+        }, onAfterDialogue);
+    }
+
+    public void PlayBasicsThoughtDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Chicken and olive oil...",
+            "I could make a simple pan-fried chicken with this.",
+            "The fryer should do the job."
+        }, onAfterDialogue);
+    }
+
+    public void PlayFryMissingDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "I don't have everything I need yet."
+        }, onAfterDialogue);
+    }
+
+    public void PlayFryDone1Dialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Golden brown. Crispy.",
+            "Let's see if the chef approves."
+        }, onAfterDialogue);
+    }
+
+    public void PlayChefTasteFirstDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Chef, would you like to taste it?",
+            "Chef: ...",
+            "Chef: Too bland.",
+            "Chef: Add something to it. Make it nice."
+        }, onAfterDialogue);
+    }
+
+    public void PlayExtrasThoughtDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Honey and lemon...",
+            "Sweet and sharp. A glaze might be exactly what it needs."
+        }, onAfterDialogue);
+    }
+
+    public void PlayFryDone2Dialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Glossy... and it smells amazing.",
+            "That should do it."
+        }, onAfterDialogue);
+    }
+
+    public void PlayChefTasteFinalDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Chef, please. Try it.",
+            "Chef: ...",
+            "Chef: Hmph. You're as basic as ever.",
+            "Chef: But at least you have technique.",
+            "Th-thank you, Ch...",
+            "Why is the room... tilting?",
+            "I feel di-zzy..."
+        }, onAfterDialogue);
+    }
+
+    public void PlayChefNudgeDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Chef: Why are you standing around? Cook."
+        }, onAfterDialogue);
+    }
+
+    public void PlayChefNeedsMoreDialogue(Action onAfterDialogue = null)
+    {
+        DialogueSystem.instance.StartDialogue(new string[]
+        {
+            "Chef: It's bland. Fix it."
+        }, onAfterDialogue);
+    }
 }

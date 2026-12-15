@@ -93,6 +93,7 @@ public class PlayerInteractor : MonoBehaviour
         if (DialogueSystem.instance != null && DialogueSystem.instance.IsOpen) return true;
         if (RoomTransitionManager.instance != null && RoomTransitionManager.instance.IsTransitioning) return true;
         if (ComputerManager.instance != null && ComputerManager.instance.IsOpen) return true;
+        if (KitchenQuestManager.instance != null && KitchenQuestManager.instance.LocksPlayer) return true;
 
         return false;
     }

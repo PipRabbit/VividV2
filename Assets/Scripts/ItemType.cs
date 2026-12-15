@@ -9,4 +9,10 @@ public enum ItemType
     TestTube,
     SyringeWithBlood,
     PrintedResults,
+    Chicken,
+    OliveOil,
+    Honey,
+    Lemon,
+    CookedChicken,
+    GlazedChicken,
 }
