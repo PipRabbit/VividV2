@@ -9,7 +9,7 @@ public class NPCMovement : MonoBehaviour
 
     public Transform[] waypoints;
     public float speed = 2f;
-    public float arriveDistance = 0.1f;
+    public float axisTolerance = 0.02f;
     public float minWait = 1.5f;
     public float maxWait = 4f;
     public bool randomOrder = true;
@@ -30,6 +30,7 @@ public class NPCMovement : MonoBehaviour
     private readonly HashSet<string> animParams = new HashSet<string>();
 
     private Vector2 moveDirection;
+    private float moveSpeed;
     private Vector2 lastDirection = Vector2.down;
 
     private int currentIndex = -1;
@@ -52,7 +53,14 @@ public class NPCMovement : MonoBehaviour
     private Vector2 colliderOffset;
     private ContactFilter2D filter;
     private readonly Collider2D[] overlapHits = new Collider2D[32];
-    private readonly RaycastHit2D[] castHits = new RaycastHit2D[32];
+
+    private static readonly Vector2Int[] Directions =
+    {
+        new Vector2Int(1, 0),
+        new Vector2Int(-1, 0),
+        new Vector2Int(0, 1),
+        new Vector2Int(0, -1)
+    };
 
     Vector2 Position => rb != null ? rb.position : (Vector2)transform.position;
 
@@ -91,6 +99,8 @@ public class NPCMovement : MonoBehaviour
     {
         if (!movementEnabled) return true;
 
+        if (waypoints == null || waypoints.Length == 0) return true;
+
         if (pauseDuringDialogue && DialogueSystem.instance != null && DialogueSystem.instance.IsOpen)
             return true;
 
@@ -105,62 +115,98 @@ public class NPCMovement : MonoBehaviour
 
     void Update()
     {
-        if (IsPaused() || waypoints == null || waypoints.Length == 0)
+        if (IsPaused())
         {
             moveDirection = Vector2.zero;
-            UpdateAnimator();
-            return;
+            moveSpeed = 0f;
         }
-
-        if (waiting)
+        else if (waiting)
         {
             moveDirection = Vector2.zero;
+            moveSpeed = 0f;
             waitTimer -= Time.deltaTime;
 
             if (waitTimer <= 0f)
                 BeginMoving();
         }
-        else
+        else if (rb == null)
         {
-            if (path == null || pathIndex >= path.Count)
-            {
-                BeginWaiting();
-            }
-            else
-            {
-                Vector2 toTarget = path[pathIndex] - Position;
-
-                if (toTarget.magnitude <= arriveDistance)
-                {
-                    pathIndex++;
-
-                    if (pathIndex >= path.Count)
-                        BeginWaiting();
-                }
-                else
-                {
-                    moveDirection = toTarget.normalized;
-                    CheckIfStuck();
-                }
-            }
+            MoveStep(Time.deltaTime);
+            transform.position += (Vector3)(moveDirection * moveSpeed * Time.deltaTime);
         }
-
-        if (rb == null)
-            transform.position += (Vector3)(moveDirection * speed * Time.deltaTime);
 
         UpdateAnimator();
     }
 
     void FixedUpdate()
     {
-        if (rb != null)
-            rb.linearVelocity = moveDirection * speed;
+        if (rb == null) return;
+
+        if (IsPaused() || waiting)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        MoveStep(Time.fixedDeltaTime);
+        rb.linearVelocity = moveDirection * moveSpeed;
+    }
+
+    void MoveStep(float dt)
+    {
+        if (path == null)
+        {
+            moveDirection = Vector2.zero;
+            moveSpeed = 0f;
+            return;
+        }
+
+        Vector2 diff = Vector2.zero;
+        bool found = false;
+
+        while (pathIndex < path.Count)
+        {
+            diff = path[pathIndex] - Position;
+
+            if (Mathf.Abs(diff.x) <= axisTolerance && Mathf.Abs(diff.y) <= axisTolerance)
+            {
+                pathIndex++;
+                continue;
+            }
+
+            found = true;
+            break;
+        }
+
+        if (!found)
+        {
+            BeginWaiting();
+            return;
+        }
+
+        float remaining;
+
+        if (Mathf.Abs(diff.x) > axisTolerance)
+        {
+            moveDirection = new Vector2(Mathf.Sign(diff.x), 0f);
+            remaining = Mathf.Abs(diff.x);
+        }
+        else
+        {
+            moveDirection = new Vector2(0f, Mathf.Sign(diff.y));
+            remaining = Mathf.Abs(diff.y);
+        }
+
+        moveSpeed = Mathf.Min(speed, remaining / Mathf.Max(dt, 0.0001f));
+
+        CheckIfStuck(dt);
     }
 
     void BeginWaiting()
     {
         waiting = true;
         moveDirection = Vector2.zero;
+        moveSpeed = 0f;
         waitTimer = Random.Range(minWait, maxWait);
         path = null;
     }
@@ -211,7 +257,7 @@ public class NPCMovement : MonoBehaviour
         lastCheckedPosition = Position;
     }
 
-    void CheckIfStuck()
+    void CheckIfStuck(float dt)
     {
         if (Vector2.Distance(Position, lastCheckedPosition) > 0.05f)
         {
@@ -220,7 +266,7 @@ public class NPCMovement : MonoBehaviour
             return;
         }
 
-        stuckTimer += Time.deltaTime;
+        stuckTimer += dt;
 
         if (stuckTimer >= stuckTime)
             BeginWaiting();
@@ -272,25 +318,6 @@ public class NPCMovement : MonoBehaviour
         }
 
         return false;
-    }
-
-    bool LineClear(Vector2 from, Vector2 to)
-    {
-        Vector2 direction = to - from;
-        float distance = direction.magnitude;
-
-        if (distance < 0.01f) return true;
-
-        int count = Physics2D.BoxCast(from + colliderOffset, agentSize * 0.95f, 0f,
-                                      direction.normalized, filter, castHits, distance);
-
-        for (int i = 0; i < count; i++)
-        {
-            if (!IsIgnored(castHits[i].collider))
-                return false;
-        }
-
-        return true;
     }
 
     Bounds GetGridBounds()
@@ -382,9 +409,7 @@ public class NPCMovement : MonoBehaviour
 
     float Heuristic(int x, int y, Vector2Int goal)
     {
-        float dx = Mathf.Abs(x - goal.x);
-        float dy = Mathf.Abs(y - goal.y);
-        return (dx + dy) + (1.4142f - 2f) * Mathf.Min(dx, dy);
+        return Mathf.Abs(x - goal.x) + Mathf.Abs(y - goal.y);
     }
 
     List<Vector2> FindPath(Vector2 from, Vector2 to)
@@ -425,34 +450,24 @@ public class NPCMovement : MonoBehaviour
             int cx = index % gridWidth;
             int cy = index / gridWidth;
 
-            for (int dy = -1; dy <= 1; dy++)
+            foreach (Vector2Int direction in Directions)
             {
-                for (int dx = -1; dx <= 1; dx++)
+                int nx = cx + direction.x;
+                int ny = cy + direction.y;
+
+                if (!IsWalkable(nx, ny)) continue;
+
+                int neighbor = nx + ny * gridWidth;
+
+                if (closed[neighbor]) continue;
+
+                float cost = g[index] + 1f;
+
+                if (cost < g[neighbor])
                 {
-                    if (dx == 0 && dy == 0) continue;
-
-                    int nx = cx + dx;
-                    int ny = cy + dy;
-
-                    if (!IsWalkable(nx, ny)) continue;
-
-                    bool diagonal = dx != 0 && dy != 0;
-
-                    if (diagonal && (!IsWalkable(cx + dx, cy) || !IsWalkable(cx, cy + dy)))
-                        continue;
-
-                    int neighbor = nx + ny * gridWidth;
-
-                    if (closed[neighbor]) continue;
-
-                    float cost = g[index] + (diagonal ? 1.4142f : 1f);
-
-                    if (cost < g[neighbor])
-                    {
-                        g[neighbor] = cost;
-                        parent[neighbor] = index;
-                        open.Add((cost + Heuristic(nx, ny, goal), neighbor));
-                    }
+                    g[neighbor] = cost;
+                    parent[neighbor] = index;
+                    open.Add((cost + Heuristic(nx, ny, goal), neighbor));
                 }
             }
         }
@@ -460,43 +475,33 @@ public class NPCMovement : MonoBehaviour
         if (goalIndex != startIndex && parent[goalIndex] == -1)
             return null;
 
-        List<Vector2> points = new List<Vector2>();
+        List<Vector2Int> cells = new List<Vector2Int>();
 
         for (int step = goalIndex; step != -1; step = parent[step])
-            points.Add(CellToWorld(step % gridWidth, step / gridWidth));
+            cells.Add(new Vector2Int(step % gridWidth, step / gridWidth));
 
-        points.Reverse();
+        cells.Reverse();
 
-        points[0] = from;
+        List<Vector2> result = new List<Vector2>();
+
+        Vector2 startCenter = CellToWorld(cells[0].x, cells[0].y);
+        if (Vector2.Distance(from, startCenter) > axisTolerance)
+            result.Add(startCenter);
+
+        for (int i = 1; i < cells.Count; i++)
+        {
+            bool isLast = i == cells.Count - 1;
+            bool turns = !isLast && (cells[i] - cells[i - 1]) != (cells[i + 1] - cells[i]);
+
+            if (isLast || turns)
+                result.Add(CellToWorld(cells[i].x, cells[i].y));
+        }
 
         Vector2Int targetCell = WorldToCell(to);
-        if (IsWalkable(targetCell.x, targetCell.y))
-            points[points.Count - 1] = to;
+        Vector2 lastPoint = result.Count > 0 ? result[result.Count - 1] : from;
 
-        return SmoothPath(points);
-    }
-
-    List<Vector2> SmoothPath(List<Vector2> points)
-    {
-        List<Vector2> result = new List<Vector2>();
-        int anchor = 0;
-
-        while (anchor < points.Count - 1)
-        {
-            int furthest = anchor + 1;
-
-            for (int i = points.Count - 1; i > anchor + 1; i--)
-            {
-                if (LineClear(points[anchor], points[i]))
-                {
-                    furthest = i;
-                    break;
-                }
-            }
-
-            result.Add(points[furthest]);
-            anchor = furthest;
-        }
+        if (IsWalkable(targetCell.x, targetCell.y) && Vector2.Distance(lastPoint, to) > axisTolerance)
+            result.Add(to);
 
         return result;
     }
@@ -530,14 +535,10 @@ public class NPCMovement : MonoBehaviour
 
     void UpdateAnimator()
     {
-        bool moving = moveDirection.sqrMagnitude > 0.001f;
+        bool moving = moveDirection.sqrMagnitude > 0.001f && moveSpeed > 0.001f;
 
         if (moving)
-        {
-            lastDirection = Mathf.Abs(moveDirection.x) > Mathf.Abs(moveDirection.y)
-                ? new Vector2(Mathf.Sign(moveDirection.x), 0f)
-                : new Vector2(0f, Mathf.Sign(moveDirection.y));
-        }
+            lastDirection = moveDirection;
 
         SetFloat("MoveX", moving ? lastDirection.x : 0f);
         SetFloat("MoveY", moving ? lastDirection.y : 0f);
